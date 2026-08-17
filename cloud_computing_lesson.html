@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloud Computing & GitHub — Interactive Lesson</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0B3350;
+    --deep:#0B4F6C;
+    --teal:#01879C;
+    --ice:#EAF6FA;
+    --ice2:#F6FBFD;
+    --amber:#FF9F1C;
+    --amber-ink:#8a5300;
+    --grey:#5B7182;
+    --green:#1F7A3D;
+    --green-bg:#EAF6EC;
+    --red:#B3271E;
+    --red-bg:#FBEAEA;
+    --white:#ffffff;
+    --line:#DCEFF4;
+    --radius:16px;
+    --shadow: 0 8px 24px rgba(11,51,80,0.08);
+    --scale: 1;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--ice2);
+    color:var(--navy);
+    font-family:'Inter',sans-serif;
+    font-size:calc(16px * var(--scale));
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  body.contrast{ --ice2:#ffffff; --ice:#eef3f5; --line:#c9c9c9; --grey:#333; }
+  h1,h2,h3,.display{ font-family:'Fraunces',serif; letter-spacing:-0.01em; }
+  code, .mono{ font-family:'IBM Plex Mono',monospace; }
+  button{ font-family:inherit; cursor:pointer; }
+  a{ color:var(--teal); }
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 22px 100px; }
+
+  /* ===== Top accessibility bar ===== */
+  .a11y-bar{
+    background:var(--navy); color:#fff; font-size:12.5px;
+    display:flex; align-items:center; justify-content:flex-end; gap:6px;
+    padding:7px 18px;
+  }
+  .a11y-bar button{
+    background:rgba(255,255,255,0.08); color:#fff; border:1px solid rgba(255,255,255,0.18);
+    border-radius:999px; padding:5px 12px; font-size:12px; font-weight:600;
+  }
+  .a11y-bar button:hover{ background:rgba(255,255,255,0.2); }
+  .a11y-bar .lbl{ opacity:0.65; margin-right:6px; }
+
+  /* ===== Hero ===== */
+  .hero{
+    background: radial-gradient(1200px 500px at 85% -10%, #123a54 0%, var(--navy) 55%, #082537 100%);
+    color:#fff; padding:46px 22px 34px; position:relative; overflow:hidden;
+  }
+  .hero .wrap{ padding-bottom:0; position:relative; z-index:2; }
+  .hero .eyebrow{ color:var(--amber); font-weight:700; font-size:12.5px; letter-spacing:.14em; text-transform:uppercase; }
+  .hero h1{ font-size:clamp(30px,4.4vw,46px); font-weight:700; margin:10px 0 8px; }
+  .hero p.tag{ color:#cfe8f2; font-size:16px; max-width:640px; margin:0 0 18px; }
+  .stack-strip{ display:flex; height:10px; border-radius:6px; overflow:hidden; max-width:420px; margin-bottom:8px; }
+  .stack-strip span{ flex:1; }
+  .stack-strip .s1{ background:var(--deep); } .stack-strip .s2{ background:var(--teal); } .stack-strip .s3{ background:var(--amber); }
+  .stack-cap{ font-size:11.5px; color:#a9c9d8; margin-bottom:22px; }
+  .cloud-deco{ position:absolute; border-radius:50%; opacity:0.12; background:#fff; }
+
+  /* ===== Journey nav ===== */
+  .journey{
+    position:sticky; top:0; z-index:30; background:rgba(246,251,253,0.94); backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  .journey-inner{ max-width:1180px; margin:0 auto; display:flex; gap:6px; overflow-x:auto; padding:10px 22px; scrollbar-width:thin; }
+  .jbtn{
+    flex:0 0 auto; display:flex; align-items:center; gap:7px; background:var(--white); border:1.5px solid var(--line);
+    color:var(--grey); font-weight:600; font-size:12.5px; padding:8px 13px 8px 10px; border-radius:999px; white-space:nowrap;
+    transition:all .15s ease;
+  }
+  .jbtn .dot{ width:8px; height:8px; border-radius:50%; background:var(--line); flex:0 0 auto; }
+  .jbtn.done .dot{ background:var(--green); }
+  .jbtn.active{ background:var(--deep); color:#fff; border-color:var(--deep); }
+  .jbtn.active .dot{ background:var(--amber); }
+  .jbtn:hover{ border-color:var(--teal); }
+  .progress-track{ height:4px; background:var(--line); }
+  .progress-fill{ height:100%; background:linear-gradient(90deg,var(--deep),var(--teal),var(--amber)); width:0%; transition:width .4s ease; }
+
+  /* ===== Panels ===== */
+  .panel{ display:none; padding-top:34px; animation:fade .3s ease; }
+  .panel.active{ display:block; }
+  @keyframes fade{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+
+  .kicker{ color:var(--teal); text-transform:uppercase; font-weight:700; font-size:12px; letter-spacing:.12em; margin-bottom:6px; }
+  .h2{ font-size:clamp(24px,3vw,32px); font-weight:700; color:var(--navy); margin:0 0 6px; }
+  .lede{ color:var(--grey); font-size:15.5px; max-width:760px; margin:0 0 26px; }
+
+  .card{ background:var(--white); border:1px solid var(--line); border-radius:var(--radius); padding:22px; box-shadow:var(--shadow); }
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  @media(max-width:800px){ .grid2,.grid3{ grid-template-columns:1fr; } }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:8px; background:var(--deep); color:#fff; border:none;
+    padding:11px 20px; border-radius:10px; font-weight:700; font-size:14px; transition:transform .12s, background .15s;
+  }
+  .btn:hover{ background:var(--teal); transform:translateY(-1px); }
+  .btn.ghost{ background:transparent; color:var(--deep); border:1.5px solid var(--line); }
+  .btn.ghost:hover{ background:var(--ice); }
+  .btn.amber{ background:var(--amber); color:#3a2400; }
+  .btn.amber:hover{ background:#ffb64d; }
+  .btn:disabled{ opacity:.45; cursor:not-allowed; transform:none; }
+
+  .readaloud{ display:inline-flex; align-items:center; gap:6px; background:var(--ice); color:var(--deep); border:1px solid var(--line); border-radius:999px; padding:6px 12px; font-size:12.5px; font-weight:700; }
+  .readaloud:hover{ background:#dcf0f5; }
+
+  .footer-nav{ display:flex; justify-content:space-between; margin-top:34px; padding-top:22px; border-top:1px dashed var(--line); }
+
+  /* badges/icons */
+  .icon-badge{ width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-weight:800; color:#fff; font-size:15px; flex:0 0 auto; }
+
+  /* ===== Warm-up checklist ===== */
+  .app-row{ display:flex; flex-wrap:wrap; gap:10px; margin:14px 0 20px; }
+  .app-chip{ background:var(--ice); border:1.5px solid var(--line); border-radius:10px; padding:9px 14px; font-weight:600; font-size:13.5px; color:var(--navy); }
+  .app-chip.on{ background:var(--deep); color:#fff; border-color:var(--deep); }
+
+  textarea, input[type=text]{
+    width:100%; border:1.5px solid var(--line); border-radius:10px; padding:12px 14px; font-family:'Inter',sans-serif;
+    font-size:14px; color:var(--navy); resize:vertical; background:var(--ice2);
+  }
+  textarea:focus, input:focus{ outline:2px solid var(--teal); outline-offset:1px; }
+  label.field-label{ font-weight:700; font-size:13px; color:var(--deep); display:block; margin-bottom:6px; }
+
+  /* ===== Service model flip cards ===== */
+  .model-card{ border-radius:var(--radius); padding:20px; color:#fff; min-height:230px; display:flex; flex-direction:column; }
+  .model-card h3{ font-size:20px; margin:2px 0 2px; }
+  .model-card .full{ font-size:12.5px; opacity:.85; margin-bottom:10px; }
+  .model-card .line{ font-size:12.5px; opacity:.95; margin:5px 0; }
+  .model-card .line b{ display:block; opacity:.7; font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; margin-bottom:1px;}
+
+  /* ===== matching ===== */
+  .match-wrap{ display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-top:14px; }
+  @media(max-width:700px){ .match-wrap{ grid-template-columns:1fr; } }
+  .match-col h4{ font-size:12.5px; text-transform:uppercase; letter-spacing:.1em; color:var(--grey); margin:0 0 10px; }
+  .match-btn{ display:block; width:100%; text-align:left; background:var(--white); border:1.5px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:9px; font-weight:600; font-size:13.5px; color:var(--navy); }
+  .match-btn.selected{ border-color:var(--teal); background:#eafbff; }
+  .match-btn.matched{ background:var(--green-bg); border-color:var(--green); color:var(--green); }
+  .match-btn.wrong{ animation:shake .3s; border-color:var(--red); background:var(--red-bg); }
+  @keyframes shake{ 0%,100%{transform:translateX(0);} 25%{transform:translateX(-4px);} 75%{transform:translateX(4px);} }
+  .match-status{ margin-top:12px; font-weight:700; font-size:13.5px; color:var(--teal); min-height:20px; }
+
+  /* ===== sort chips ===== */
+  .sort-item{ background:var(--white); border:1.5px solid var(--line); border-radius:12px; padding:13px 15px; margin-bottom:10px; }
+  .sort-item p{ margin:0 0 9px; font-size:13.5px; font-weight:600; color:var(--navy); }
+  .sort-choices{ display:flex; gap:8px; }
+  .sort-choices button{ flex:1; border:1.5px solid var(--line); background:var(--ice2); border-radius:8px; padding:7px; font-size:12.5px; font-weight:700; color:var(--grey); }
+  .sort-item.done .sort-choices button{ pointer-events:none; }
+  .sort-item.correct{ border-color:var(--green); background:var(--green-bg); }
+  .sort-item.correct button.chosen{ background:var(--green); color:#fff; border-color:var(--green); }
+  .sort-item.incorrect{ border-color:var(--red); background:var(--red-bg); }
+  .sort-item.incorrect button.chosen{ background:var(--red); color:#fff; border-color:var(--red); }
+  .sort-item .why{ font-size:12px; color:var(--grey); margin-top:8px; display:none; }
+  .sort-item.done .why{ display:block; }
+
+  /* ===== deployment cards ===== */
+  .dep-card{ background:var(--white); border:1.5px solid var(--line); border-radius:14px; padding:16px; text-align:left; }
+  .dep-card .icon-badge{ margin-bottom:10px; }
+  .dep-card h4{ margin:0 0 6px; font-size:15.5px; }
+  .dep-card p{ font-size:12.5px; color:var(--grey); margin:0; }
+  .dep-btn{ background:none; border:1.5px solid var(--line); border-radius:14px; padding:0; width:100%; text-align:left; transition:box-shadow .15s; }
+  .dep-btn:hover{ box-shadow:0 4px 14px rgba(11,51,80,0.12); }
+  .dep-detail{ margin-top:16px; padding:16px; border-radius:12px; background:var(--ice); border:1px solid var(--line); font-size:13.5px; display:none; }
+  .dep-detail.show{ display:block; }
+
+  /* ===== quiz ===== */
+  .quiz-card{ background:var(--white); border:1.5px solid var(--line); border-radius:14px; padding:18px; margin-bottom:16px; }
+  .quiz-q{ font-weight:700; font-size:14.5px; margin:0 0 12px; color:var(--navy); }
+  .quiz-opts{ display:grid; gap:8px; }
+  .quiz-opt{ text-align:left; border:1.5px solid var(--line); background:var(--ice2); border-radius:9px; padding:10px 13px; font-size:13.5px; font-weight:600; color:var(--navy); }
+  .quiz-opt:hover:not(:disabled){ border-color:var(--teal); }
+  .quiz-opt.correct{ background:var(--green-bg); border-color:var(--green); color:var(--green); }
+  .quiz-opt.incorrect{ background:var(--red-bg); border-color:var(--red); color:var(--red); }
+  .quiz-fb{ margin-top:10px; font-size:12.5px; color:var(--grey); display:none; }
+  .quiz-fb.show{ display:block; }
+  .score-chip{ display:inline-block; background:var(--navy); color:#fff; font-weight:700; font-size:13px; padding:6px 14px; border-radius:999px; }
+
+  /* summative results */
+  .result-box{ text-align:center; padding:30px 20px; border-radius:16px; background:var(--navy); color:#fff; }
+  .result-box .big{ font-size:48px; font-weight:800; font-family:'Fraunces',serif; color:var(--amber); }
+
+  /* checklist self-assess */
+  .self-row{ display:grid; grid-template-columns:2fr 1fr 1fr 1fr; align-items:center; gap:8px; padding:12px 0; border-bottom:1px solid var(--line); }
+  .self-row:first-child{ font-weight:700; font-size:11.5px; color:var(--grey); text-transform:uppercase; letter-spacing:.06em; border-bottom:2px solid var(--navy); }
+  @media(max-width:700px){ .self-row{ grid-template-columns:1fr; gap:4px; } .self-row:first-child{ display:none; } }
+  .pill-radio{ display:flex; align-items:center; justify-content:center; }
+  .pill-radio button{ width:100%; border:1.5px solid var(--line); background:var(--ice2); border-radius:8px; padding:8px 6px; font-size:11.5px; font-weight:700; color:var(--grey); }
+  .pill-radio button.sel{ background:var(--deep); color:#fff; border-color:var(--deep); }
+
+  .checklist-item{ display:flex; align-items:flex-start; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); font-size:13.5px; }
+  .checklist-item input{ margin-top:3px; width:16px; height:16px; accent-color:var(--teal); }
+  .checklist-item.checked span{ text-decoration:line-through; color:var(--grey); }
+
+  table.feat{ width:100%; border-collapse:collapse; font-size:13px; }
+  table.feat th{ text-align:left; background:var(--deep); color:#fff; padding:9px 12px; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; }
+  table.feat td{ padding:10px 12px; border-bottom:1px solid var(--line); color:var(--navy); }
+  table.feat tr:nth-child(even) td{ background:var(--ice2); }
+
+  .tag-list span{ display:inline-block; background:var(--ice); border:1px solid var(--line); border-radius:999px; padding:5px 12px; font-size:12px; font-weight:600; color:var(--deep); margin:0 6px 6px 0; }
+
+  .hint-btn{ font-size:11.5px; font-weight:700; color:var(--amber-ink); background:#FFF3E0; border:1px solid #ffd699; border-radius:999px; padding:4px 11px; }
+
+  ::-webkit-scrollbar{ height:6px; }
+  ::-webkit-scrollbar-thumb{ background:var(--line); border-radius:3px; }
+
+  @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+
+<div class="a11y-bar">
+  <span class="lbl">Accessibility:</span>
+  <button id="fontDown" title="Smaller text">A−</button>
+  <button id="fontUp" title="Larger text">A+</button>
+  <button id="contrastToggle" title="High contrast">◐ Contrast</button>
+</div>
+
+<header class="hero">
+  <div class="cloud-deco" style="width:260px;height:200px; top:-60px; right:8%;"></div>
+  <div class="cloud-deco" style="width:160px;height:130px; bottom:-40px; left:2%;"></div>
+  <div class="wrap">
+    <div class="eyebrow">Chapter 7 · Digital Technology & Innovation · Class IX</div>
+    <h1>Cloud Computing &amp; GitHub</h1>
+    <p class="tag">An interactive lesson built for every kind of learner — read it, see it, sort it, discuss it, and prove what you know.</p>
+    <div class="stack-strip"><span class="s1"></span><span class="s2"></span><span class="s3"></span></div>
+    <div class="stack-cap">Infrastructure → Platform → Software: we'll build understanding layer by layer.</div>
+  </div>
+</header>
+
+<nav class="journey">
+  <div class="journey-inner" id="journeyNav"></div>
+</nav>
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+<main class="wrap">
+
+  <!-- ============ WELCOME ============ -->
+  <section class="panel" id="panel-welcome" data-title="Welcome">
+    <div class="kicker">Start here</div>
+    <h2 class="h2">Welcome to Chapter 7</h2>
+    <p class="lede">This lesson mixes short readings, diagrams, sorting games, matching activities, a hands-on GitHub walk-through, and a full set of checks — diagnostic, formative, summative, and self-assessment — so however you learn best, there's a path in.</p>
+    <div class="grid3">
+      <div class="card">
+        <div class="icon-badge" style="background:var(--deep);">👁</div>
+        <h3 style="margin:12px 0 6px;font-size:16px;">See it</h3>
+        <p style="color:var(--grey);font-size:13.5px;margin:0;">Diagrams, colour-coded cards and a layered cloud model for visual learners.</p>
+      </div>
+      <div class="card">
+        <div class="icon-badge" style="background:var(--teal);">✋</div>
+        <h3 style="margin:12px 0 6px;font-size:16px;">Do it</h3>
+        <p style="color:var(--grey);font-size:13.5px;margin:0;">Sorting activities, matching games and real GitHub steps for hands-on learners.</p>
+      </div>
+      <div class="card">
+        <div class="icon-badge" style="background:var(--amber);color:#3a2400;">🔊</div>
+        <h3 style="margin:12px 0 6px;font-size:16px;">Hear it</h3>
+        <p style="color:var(--grey);font-size:13.5px;margin:0;">Every reading section has a "Read aloud" button for auditory learners.</p>
+      </div>
+    </div>
+    <div style="margin-top:26px;">
+      <button class="btn" onclick="goTo('objectives')">Let's begin →</button>
+    </div>
+  </section>
+
+  <!-- ============ OBJECTIVES ============ -->
+  <section class="panel" id="panel-objectives" data-title="Objectives">
+    <div class="kicker">By the end of this chapter</div>
+    <h2 class="h2">Learning Objectives</h2>
+    <p class="lede">Keep these in mind — you'll rate your confidence against them at the end.</p>
+    <div class="grid3">
+      <div class="card"><div style="font-family:'Fraunces',serif;font-size:30px;color:var(--teal);font-weight:700;">01</div><h3 style="font-size:16px;margin:8px 0 6px;">Describe</h3><p style="color:var(--grey);font-size:13.5px;margin:0;">Key cloud service models (IaaS, PaaS, SaaS) and deployment types (Public, Private, Community, Hybrid).</p></div>
+      <div class="card"><div style="font-family:'Fraunces',serif;font-size:30px;color:var(--teal);font-weight:700;">02</div><h3 style="font-size:16px;margin:8px 0 6px;">Relate</h3><p style="color:var(--grey);font-size:13.5px;margin:0;">Cloud service and deployment models to real, practical use cases — including in Bhutan.</p></div>
+      <div class="card"><div style="font-family:'Fraunces',serif;font-size:30px;color:var(--teal);font-weight:700;">03</div><h3 style="font-size:16px;margin:8px 0 6px;">Explain &amp; do</h3><p style="color:var(--grey);font-size:13.5px;margin:0;">GitHub basics as a collaboration tool — and create + explore your own GitHub account.</p></div>
+    </div>
+    <div class="footer-nav"><button class="btn ghost" onclick="goTo('welcome')">← Back</button><button class="btn" onclick="goTo('warmup')">Next: Warm-up →</button></div>
+  </section>
+
+  <!-- ============ WARM-UP / DIAGNOSTIC ============ -->
+  <section class="panel" id="panel-warmup" data-title="Warm-Up">
+    <div class="kicker">Diagnostic · Getting Started</div>
+    <h2 class="h2">Before We Begin…</h2>
+    <p class="lede">There's no wrong answer here — this just helps you (and your teacher) see what you already know.
+      <button class="readaloud" onclick="speak('Before we begin. Tap the apps you already use in your daily routine, then answer the two quick questions below.')">🔊 Read aloud</button>
+    </p>
+
+    <div class="card">
+      <label class="field-label">1. Tap the services you already use in your daily routine</label>
+      <div class="app-row" id="appRow"></div>
+
+      <label class="field-label" style="margin-top:10px;">2. Where do you normally save files on your phone or computer?</label>
+      <textarea rows="2" placeholder="Type a short answer..."></textarea>
+
+      <label class="field-label" style="margin-top:14px;">3. If your phone was lost or broken, how could you get your contacts and photos back?</label>
+      <textarea rows="2" placeholder="Type a short answer..."></textarea>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <div class="kicker" style="margin-bottom:10px;">Quick prior-knowledge check (ungraded — just guess!)</div>
+      <div id="diagQuiz"></div>
+    </div>
+    <div class="footer-nav"><button class="btn ghost" onclick="goTo('objectives')">← Back</button><button class="btn" onclick="goTo('basics')">Next: What is the Cloud? →</button></div>
+  </section>
+
+  <!-- ============ BASICS ============ -->
+  <section class="panel" id="panel-basics" data-title="What is Cloud">
+    <div class="kicker">7.1 Introduction</div>
+    <h2 class="h2">What Is Cloud Computing?</h2>
+    <p class="lede">
+      <button class="readaloud" onclick="speak('Cloud computing is the delivery of on demand I T resources over the internet. Instead of relying on your own computer or local storage devices, it allows users to save, access, and share data and programs using the internet. It is provided by real world vendors such as Amazon Web Services, Google Cloud Platform, and Microsoft Azure.')">🔊 Read aloud</button>
+    </p>
+    <div class="grid2">
+      <div class="card">
+        <p style="font-size:16px;font-style:italic;color:var(--navy);margin-top:0;">"The delivery of on-demand IT resources — storage, servers, software — over the internet, instead of relying on your own computer or local storage."</p>
+        <label class="field-label" style="margin-top:16px;">Provided by real-world vendors:</label>
+        <table class="feat">
+          <tr><td style="font-weight:700;width:70px;">AWS</td><td>Amazon Web Services — full range of services, market leader</td></tr>
+          <tr><td style="font-weight:700;">Azure</td><td>Microsoft — caters mainly to enterprise clients</td></tr>
+          <tr><td style="font-weight:700;">GCP</td><td>Google Cloud Platform — great for apps &amp; big data</td></tr>
+        </table>
+      </div>
+      <div class="card" style="background:var(--navy);color:#fff;">
+        <div class="kicker" style="color:var(--amber);">Cloud structure</div>
+        <p style="font-size:13.5px;color:#cfe8f2;">Cloud computing works through a group of powerful computers (servers) connected to the internet. These servers store data and run programs for people all over the world — you just connect and start working.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+          <span style="background:rgba(255,255,255,0.1);border-radius:8px;padding:8px 10px;font-size:12px;font-weight:700;">📱 Mobile</span>
+          <span style="background:rgba(255,255,255,0.1);border-radius:8px;padding:8px 10px;font-size:12px;font-weight:700;">💻 Laptop</span>
+          <span style="background:rgba(255,255,255,0.1);border-radius:8px;padding:8px 10px;font-size:12px;font-weight:700;">📲 Tablet</span>
+          <span style="background:rgba(255,255,255,0.1);border-radius:8px;padding:8px 10px;font-size:12px;font-weight:700;">🖥 Server</span>
+          <span style="background:var(--teal);border-radius:8px;padding:8px 10px;font-size:12px;font-weight:700;">☁ all connect to the CLOUD</span>
+        </div>
+      </div>
+    </div>
+    <div class="footer-nav"><button class="btn ghost" onclick="goTo('warmup')">← Back</button><button class="btn" onclick="goTo('models')">Next: Service Models →</button></div>
+  </section>
+
+  <!-- ============ SERVICE MODELS ============ -->
+  <section class="panel" id="panel-models" data-title="Service Models">
+    <div class="kicker">Cloud Service Models</div>
+    <h2 class="h2">IaaS, PaaS &amp; SaaS</h2>
+    <p class="lede">Three layers, three levels of control. Tap a card to flip it.
+      <button class="readaloud" onclick="speak('There are three main cloud service models. Infrastructure as a service gives I T teams virtual servers and storage. Platform as a service gives developers a ready platform to build and run applications. Software as a service gives end users a complete application they can use right away, like Gmail or Google Docs.')">🔊 Read aloud</button>
+    </p>
+    <div class="grid3" id="modelCards"></div>
+
+    <div class="card" style="margin-top:22px;">
+      <div class="kicker" style="margin-bottom:4px;">Formative activity · Matching</div>
+      <p style="font-weight:700;margin:0 0 4px;">Match each service model to its real-world example</p>
+      <p style="color:var(--grey);font-size:13px;margin:0 0 6px;">Tap a model on the left, then tap its matching example on the right.</p>
+      <div class="match-wrap">
+        <div class="match-col"><h4>Service Model</h4><div id="matchTerms"></div></div>
+        <div class="match-col"><h4>Example</h4><div id="matchExamples"></div></div>
+      </div>
+      <div class="match-status" id="matchStatus"></div>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <div class="kicker" style="margin-bottom:8px;">Formative check</div>
+      <div id="quizModels"></div>
+    </div>
+    <div class="footer-nav"><button class="btn ghost" onclick="goTo('basics')">← Back</button><button class="btn" onclick="goTo('proscons')">Next: Benefits &amp; Limitations →</button></div>
+  </section>
+
+  <!-- ============ BENEFITS & LIMITATIONS ============ -->
+  <section class="panel" id="panel-proscons" data-title="Benefits & Limits">
+    <div class="kicker">Weighing it up</div>
+    <h2 class="h2">Benefits &amp; Limitations of Cloud Services</h2>
+    <p class="lede">Sort each statement — is it a benefit or a limitation of cloud computing?
+      <button class="readaloud" onclick="speak('Sort each statement into benefit or limitation. Think about cost, flexibility, remote work, security, internet dependency, and control.')">🔊 Read aloud</button>
+    </p>
+    <div class="grid2" id="sortGrid"></div>
+    <div style="margin-top:10px;"><span class="score-chip" id="sortScore">0 / 8 sorted</span></div>
+    <div class="footer-nav"><button class="btn ghost" onclick="goTo('models')">← Back</button><button class="btn" onclick="goTo('deployment')">Next: Deployment Models →</button></div>
+  </section>
+
+  <!-- ============ DEPLOYMENT MODELS ============ -->
+  <section class="panel" id="panel-deployment" data-title="Deployment">
+    <div class="kicker">Where does your cloud run — and who controls it?</div>
+    <h2 class="h2">Cloud Deployment Models</h2>
+    <p class="lede">Tap each type to reveal how it's used.
+      <button class="readaloud" onclick="speak('There are four cloud deployment models. Public cloud is shared over the internet and managed by providers like Amazon, Google or Microsoft. Private cloud is dedicated to one organisation and is more secure but more expensive. Community cloud is shared by organisations with similar needs, like schools or hospitals. Hybrid cloud is a mix of public and private.')">🔊 Read aloud</button>
+    </p>
+    <div class="grid2" id="depGrid" style="grid-template-columns:repeat(4,1fr);"></div>
+    <div class="dep-detail" id="depDetail"></div>
+
+    <div class="card" style="margin-top:22px;">
+      <div class="kicker" style="margin-bottom:6px;">Apply it · Case study</div>
+      <p style="font-weight:700;margin:0 0 8px;">You're an ICT officer at Bhutan National Bank (BNB). Your CEO asks you to design and host an online banking system that is reliable and secure.</p>
+      <p style="font-size:13.5px;color:var(--grey);margin:0 0 12px;">Which deployment model would you choose? Give <b>two</b> reasons.</p>
+      <div id="caseChoices" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;"></div>
+      <textarea id="caseReasons" rows="3" placeholder="Write your two reasons here..."></textarea>
+      <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn amber" onclick="revealModelAnswer()">Reveal model answer</button>
+      </div>
+      <div id="caseModelAnswer" class="quiz-fb" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <div class="kicker" style="margin-bottom:8px;">Formative check</div>
+      <div id="quizDeployment"></div>
+    </div>
+    <div class="footer-nav"><button class="btn ghost" onclick="goTo('proscons')">← Back</button><button class="btn" onclick="goTo('github')">Next: GitHub →</button></div>
+  </section>
+
+  <!-- ============ GITHUB ============ -->
+  <section class="panel" id="panel-github" data-title="GitHub">
+    <div class="kicker">7.2 GitHub</div>
+    <h2 class="h2">GitHub — Google Docs, but for Code</h2>
+    <p class="lede">
+      <button class="readaloud" onclick="speak('GitHub is an online platform used by programmers and developers to store, share and manage their code. It uses a system called Git to track changes in projects, making it easier for people to work together. GitHub is mainly a Software as a Service platform.')">🔊 Read aloud</button>
+    </p>
+    <div class="grid2">
+      <div class="card" style="background:#171b21;color:#fff;">
+        <p style="font-style:italic;font-size:15px;">"GitHub is an online platform used by programmers and developers to store, share, and manage their code. It uses a system called Git to track changes in projects."</p>
+        <p style="font-size:12.5px;color:#c9d1d9;">Mainly a <b>Software as a Service (SaaS)</b> platform providing tools for code storage, version control, and collaboration.</p>
+        <p style="font-size:12px;color:var(--amber);font-style:italic;margin-top:14px;">ICT in context: it's like learners collaborating on a shared school project online — everyone can see the changes and add their part.</p>
+      </div>
+      <div class="card">
+        <table class="feat">
+          <tr><th>Feature</th><th>What it does</th></tr>
+          <tr><td><b>Repository</b></td><td>Stores project files &amp; full change history</td></tr>
+          <tr><td><b>Commit</b></td><td>A snapshot of files with a message describing changes</td></tr>
+          <tr><td><b>Branch</b></td><td>Try new ideas safely without affecting the main code</td></tr>
+          <tr><td><b>Pull Request</b></td><td>Propose changes &amp; get feedback before merging</td></tr>
+          <tr><td><b>Issue</b></td><td>Records bugs, tasks &amp; ideas</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <div class="kicker" style="margin-bottom:4px;">Kinesthetic activity · Simulate the real steps</div>
+      <p style="font-weight:700;margin:0 0 10px;">Check off each step as you complete it on <a href="https://github.com" target="_blank" rel="noopener">github.com</a></p>
+      <div class="grid2">
+        <div>
+          <label class="field-label">A. Create your account</label>
+          <div id="ghStepsA"></div>
+        </div>
+        <div>
+          <label class="field-label">B. Create a repository</label>
+          <div id="ghStepsB"></div>
+        </div>
+      </div>
+      <div style="margin-top:10px;"><span class="score-chip" id="ghScore">0 / 6 done</span></div>
+    </div>
+
+    <div class="grid2" style="margin-top:18px;">
+      <div class="card" style="background:var(--green-bg);border-color:#cfe8d1;">
+        <h3 style="font-size:15.5px;margin:0 0 10px;color:var(--green);">Advantages</h3>
+        <div class="tag-list">
+          <span>Version control (Git)</span><span>Teamwork from anywhere</span><span>Safe online storage</span><span>Free open-source projects</span><span>Automated testing tools</span>
+        </div>
+      </div>
+      <div class="card" style="background:var(--red-bg);border-color:#f0cbcb;">
+        <h3 style="font-size:15.5px;margin:0 0 10px;color:var(--red);">Disadvantages</h3>
+        <div class="tag-list">
+          <span>Learning curve for beginners</span><span>Paid plans for advanced features</span><span>Needs internet access</span><span>Risk of exposing private info</span><span>Not for large video files</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <div class="kicker" style="margin-bottom:8px;">Formative check</div>
+      <div id="quizGithub"></div>
+    </div>
+    <div class="footer-nav"><button class="btn ghost" onclick="goTo('deployment')">← Back</button><button class="btn" onclick="goTo('quiz')">Next: Final Quiz →</button></div>
+  </section>
+
+  <!-- ============ SUMMATIVE QUIZ ============ -->
+  <section class="panel" id="panel-quiz" data-title="Final Quiz">
+    <div class="kicker">Summative Assessment</div>
+    <h2 class="h2">Chapter 7 Test — 10 Questions</h2>
+    <p class="lede">Answer all 10, then submit for your score and a full review. You can only submit once your answers are complete.</p>
+    <div id="summativeQuiz"></div>
+    <div style="margin-top:10px;">
+      <button class="btn amber" id="submitQuizBtn" onclick="submitSummative()">Submit test</button>
+      <span id="quizIncomplete" style="font-size:12.5px;color:var(--grey);margin-left:10px;"></span>
+    </div>
+    <div id="summativeResult" style="margin-top:22px;"></div>
+    <div class="footer-nav"><button class="btn ghost" onclick="goTo('github')">← Back</button><button class="btn" onclick="goTo('reflect')">Next: Reflect &amp; Rate →</button></div>
+  </section>
+
+  <!-- ============ SELF-ASSESS / REFLECTION ============ -->
+  <section class="panel" id="panel-reflect" data-title="Reflect & Rate">
+    <div class="kicker">Self-assessment · Reflection · Peer talk</div>
+    <h2 class="h2">How Confident Are You?</h2>
+    <p class="lede">Rate yourself honestly — this is for you, not a grade.</p>
+    <div class="card">
+      <div class="self-row"><div>I can…</div><div class="pill-radio">Need more work</div><div class="pill-radio">Getting there</div><div class="pill-radio">Confident</div></div>
+      <div id="selfRows"></div>
+    </div>
+    <div style="margin-top:12px;"><span class="score-chip" id="confidenceMeter">Rate all 3 statements above</span></div>
+
+    <div class="card" style="margin-top:20px;">
+      <div class="kicker" style="margin-bottom:8px;">Reflection</div>
+      <label class="field-label">How can using cloud computing help people in Bhutan access important services like education and healthcare?</label>
+      <textarea rows="3" placeholder="Write your thoughts..."></textarea>
+      <label class="field-label" style="margin-top:14px;">How can cloud service models (IaaS, PaaS, SaaS) help schools, businesses, or government offices in Bhutan improve daily work and communication?</label>
+      <textarea rows="3" placeholder="Write your thoughts..."></textarea>
+    </div>
+
+    <div class="card" style="margin-top:18px;background:var(--ice);">
+      <div class="kicker" style="margin-bottom:6px;">Peer discussion (5 minutes, with a partner)</div>
+      <ol style="font-size:13.5px;color:var(--navy);padding-left:20px;margin:0;">
+        <li style="margin-bottom:6px;">Each person shares <b>one thing</b> they found surprising in this chapter.</li>
+        <li style="margin-bottom:6px;">Compare your BNB case-study answers — did you pick the same deployment model? Why or why not?</li>
+        <li>Ask your partner one question about anything you're still unsure of, then try to answer it together.</li>
+      </ol>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <div class="kicker" style="margin-bottom:8px;">Key words to remember</div>
+      <div class="tag-list">
+        <span>Cloud services</span><span>IaaS</span><span>PaaS</span><span>SaaS</span><span>Public cloud</span><span>Private cloud</span><span>Community cloud</span><span>Hybrid cloud</span><span>Repository</span><span>Commit</span><span>Branch</span><span>Pull Request</span>
+      </div>
+    </div>
+    <div class="footer-nav"><button class="btn ghost" onclick="goTo('quiz')">← Back</button><a class="btn" href="#panel-welcome" onclick="goTo('welcome');return false;">Restart lesson ↺</a></div>
+  </section>
+
+</main>
+
+<script>
+/* ================= DATA ================= */
+const SECTIONS = [
+  {id:'welcome', label:'Start'},
+  {id:'objectives', label:'Goals'},
+  {id:'warmup', label:'Warm-Up'},
+  {id:'basics', label:'What is Cloud'},
+  {id:'models', label:'Service Models'},
+  {id:'proscons', label:'Benefits & Limits'},
+  {id:'deployment', label:'Deployment'},
+  {id:'github', label:'GitHub'},
+  {id:'quiz', label:'Final Quiz'},
+  {id:'reflect', label:'Reflect & Rate'},
+];
+const visited = new Set(['welcome']);
+let current = 'welcome';
+
+/* ================= NAV ================= */
+function buildNav(){
+  const nav = document.getElementById('journeyNav');
+  nav.innerHTML = SECTIONS.map(s => `<button class="jbtn" id="jbtn-${s.id}" onclick="goTo('${s.id}')"><span class="dot"></span>${s.label}</button>`).join('');
+}
+function goTo(id){
+  current = id;
+  visited.add(id);
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  document.querySelectorAll('.jbtn').forEach(b => b.classList.remove('active'));
+  document.getElementById('jbtn-'+id).classList.add('active');
+  SECTIONS.forEach(s => { if(visited.has(s.id)) document.getElementById('jbtn-'+s.id).classList.add('done'); });
+  document.getElementById('progressFill').style.width = Math.round(visited.size/SECTIONS.length*100)+'%';
+  window.scrollTo({top:0, behavior:'smooth'});
+  speechSynthesis.cancel();
+}
+
+/* ================= ACCESSIBILITY ================= */
+let scale = 1;
+document.getElementById('fontUp').onclick = () => { scale = Math.min(1.3, scale+0.1); document.documentElement.style.setProperty('--scale', scale); };
+document.getElementById('fontDown').onclick = () => { scale = Math.max(0.85, scale-0.1); document.documentElement.style.setProperty('--scale', scale); };
+document.getElementById('contrastToggle').onclick = () => document.body.classList.toggle('contrast');
+function speak(text){
+  if(!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.95;
+  speechSynthesis.speak(u);
+}
+
+/* ================= WARM-UP: app chips + diagnostic ================= */
+const apps = ['Gmail','Google Drive','Microsoft Teams','Facebook','Instagram','TikTok','WhatsApp'];
+document.getElementById('appRow').innerHTML = apps.map(a=>`<button class="app-chip" onclick="this.classList.toggle('on')">${a}</button>`).join('');
+
+const diagQs = [
+  {q:'True or False: Cloud computing means files are only ever stored on your own hard drive.', opts:['True','False'], correct:1, exp:'False — cloud computing means storing and accessing files over the internet, on someone else\'s servers.'},
+  {q:'True or False: Google Drive and OneDrive are examples of cloud services.', opts:['True','False'], correct:0, exp:'True — both let you save, access and share files online.'},
+  {q:'Guess: which of these is NOT a major cloud provider?', opts:['Amazon Web Services','Microsoft Azure','Adobe Photoshop','Google Cloud Platform'], correct:2, exp:'Photoshop is design software, not a cloud infrastructure provider.'},
+];
+renderSimpleQuiz('diagQuiz', diagQs, false);
+
+/* generic simple quiz renderer (used for diagnostic + formative sections) */
+function renderSimpleQuiz(containerId, items, showScore){
+  const el = document.getElementById(containerId);
+  let score = 0, answered = 0;
+  el.innerHTML = items.map((it,i)=>`
+    <div class="quiz-card" style="box-shadow:none;">
+      <p class="quiz-q">${i+1}. ${it.q}</p>
+      <div class="quiz-opts" id="${containerId}-q${i}">
+        ${it.opts.map((o,j)=>`<button class="quiz-opt" onclick="answerSimple('${containerId}',${i},${j})">${o}</button>`).join('')}
+      </div>
+      <div class="quiz-fb" id="${containerId}-fb${i}"></div>
+    </div>`).join('') + (showScore ? `<div style="margin-top:6px;"><span class="score-chip" id="${containerId}-score">0 / ${items.length} correct</span></div>` : '');
+  window['DATA_'+containerId] = items;
+  window['STATE_'+containerId] = {score:0, answered:0};
+}
+function answerSimple(containerId, qi, chosen){
+  const items = window['DATA_'+containerId];
+  const st = window['STATE_'+containerId];
+  const wrap = document.getElementById(containerId+'-q'+qi);
+  if(wrap.dataset.done) return;
+  wrap.dataset.done = '1';
+  const it = items[qi];
+  [...wrap.children].forEach((b,j)=>{
+    b.disabled = true;
+    if(j === it.correct) b.classList.add('correct');
+    else if(j === chosen) b.classList.add('incorrect');
+  });
+  const fb = document.getElementById(containerId+'-fb'+qi);
+  fb.textContent = it.exp;
+  fb.classList.add('show');
+  if(chosen === it.correct) st.score++;
+  st.answered++;
+  const scoreEl = document.getElementById(containerId+'-score');
+  if(scoreEl) scoreEl.textContent = `${st.score} / ${items.length} correct`;
+}
+
+/* ================= SERVICE MODEL CARDS ================= */
+const models = [
+  {name:'IaaS', full:'Infrastructure as a Service', color:'var(--deep)', users:'IT admins & developers', ex:'AWS EC2, Azure VMs, Google Compute Engine', use:'Hosting websites, running enterprise apps, storing large datasets'},
+  {name:'PaaS', full:'Platform as a Service', color:'var(--teal)', users:'Application developers', ex:'Google App Engine, Azure App Services, Heroku', use:'Developing web/mobile apps quickly without managing servers'},
+  {name:'SaaS', full:'Software as a Service', color:'#c97a12', users:'End users', ex:'Google Workspace, Microsoft 365, Dropbox', use:'Email, document editing, CRM, file storage & sharing'},
+];
+document.getElementById('modelCards').innerHTML = models.map(m=>`
+  <div class="model-card" style="background:${m.color};">
+    <h3>${m.name}</h3>
+    <div class="full">${m.full}</div>
+    <div class="line"><b>Users</b>${m.users}</div>
+    <div class="line"><b>Examples</b>${m.ex}</div>
+    <div class="line"><b>Use case</b>${m.use}</div>
+  </div>`).join('');
+
+/* Matching activity: term <-> example */
+const matchData = [
+  {term:'IaaS', example:'AWS EC2 — rent virtual servers'},
+  {term:'PaaS', example:'Heroku — build & deploy apps fast'},
+  {term:'SaaS', example:'Google Workspace — ready-to-use apps'},
+];
+let selectedTerm = null, matchedCount = 0;
+function buildMatch(){
+  const terms = document.getElementById('matchTerms');
+  const examples = document.getElementById('matchExamples');
+  terms.innerHTML = matchData.map(m=>`<button class="match-btn" data-term="${m.term}" onclick="selectTerm('${m.term}')">${m.term}</button>`).join('');
+  const shuffled = [...matchData].sort(()=>Math.random()-0.5);
+  examples.innerHTML = shuffled.map(m=>`<button class="match-btn" data-answer="${m.term}" onclick="tryMatch(this,'${m.term}')">${m.example}</button>`).join('');
+}
+function selectTerm(term){
+  document.querySelectorAll('#matchTerms .match-btn').forEach(b=>{
+    if(b.classList.contains('matched')) return;
+    b.classList.toggle('selected', b.dataset.term===term);
+  });
+  selectedTerm = term;
+}
+function tryMatch(btn, answer){
+  if(!selectedTerm || btn.classList.contains('matched')) return;
+  if(selectedTerm === answer){
+    btn.classList.add('matched');
+    btn.disabled = true;
+    document.querySelector(`#matchTerms .match-btn[data-term="${selectedTerm}"]`).classList.add('matched');
+    document.querySelector(`#matchTerms .match-btn[data-term="${selectedTerm}"]`).disabled = true;
+    matchedCount++;
+    selectedTerm = null;
+    document.getElementById('matchStatus').textContent = matchedCount===matchData.length ? '🎉 All matched — nice work!' : `${matchedCount} / ${matchData.length} matched`;
+  } else {
+    btn.classList.add('wrong');
+    setTimeout(()=>btn.classList.remove('wrong'), 350);
+  }
+}
+buildMatch();
+
+const modelsQuiz = [
+  {q:'A developer wants to build and run a mobile app quickly without managing servers. Which model fits best?', opts:['IaaS','PaaS','SaaS'], correct:1, exp:'PaaS gives developers a ready platform so they can focus on code, not infrastructure.'},
+  {q:'True or False: IaaS gives you a ready-made application you can start using immediately.', opts:['True','False'], correct:1, exp:'False — IaaS gives you virtualised infrastructure (servers, storage); you still build on top of it.'},
+];
+renderSimpleQuiz('quizModels', modelsQuiz, true);
+
+/* ================= BENEFITS/LIMITATIONS SORT ================= */
+const sortData = [
+  {t:'No need for large upfront investment in servers', a:'Benefit', why:'This is a cost-saving benefit — you pay only for what you use.'},
+  {t:'You depend on vendor support, which may not always be timely', a:'Limitation', why:'This is a technical-support limitation.'},
+  {t:'Apps and data are reachable from anywhere with an internet connection', a:'Benefit', why:'This supports remote work.'},
+  {t:'Your data lives on someone else\'s infrastructure', a:'Limitation', why:'This raises security & privacy concerns.'},
+  {t:'The provider handles patches, updates and monitoring', a:'Benefit', why:'This reduces your maintenance burden.'},
+  {t:'If your internet connection goes down, your access is affected', a:'Limitation', why:'This is internet dependency.'},
+  {t:'You can scale services up or down on demand', a:'Benefit', why:'This is increased flexibility.'},
+  {t:'Users can\'t access key admin tasks, like updating the server', a:'Limitation', why:'This is limited control — the provider owns the infrastructure.'},
+];
+function buildSort(){
+  const grid = document.getElementById('sortGrid');
+  grid.innerHTML = sortData.map((s,i)=>`
+    <div class="sort-item" id="sort-${i}">
+      <p>${s.t}</p>
+      <div class="sort-choices">
+        <button onclick="answerSort(${i},'Benefit')">✓ Benefit</button>
+        <button onclick="answerSort(${i},'Limitation')">✗ Limitation</button>
+      </div>
+      <div class="why">${s.why}</div>
+    </div>`).join('');
+}
+let sortedCount = 0;
+function answerSort(i, choice){
+  const item = document.getElementById('sort-'+i);
+  if(item.classList.contains('done')) return;
+  item.classList.add('done');
+  const correct = sortData[i].a === choice;
+  item.classList.add(correct ? 'correct' : 'incorrect');
+  [...item.querySelectorAll('.sort-choices button')].forEach(b=>{
+    if(b.textContent.includes(choice)) b.classList.add('chosen');
+  });
+  sortedCount++;
+  document.getElementById('sortScore').textContent = `${sortedCount} / ${sortData.length} sorted`;
+}
+buildSort();
+
+/* ================= DEPLOYMENT MODELS ================= */
+const deployData = [
+  {name:'Public', color:'var(--teal)', short:'Shared over the internet', detail:'Managed by third-party providers (AWS, Google Cloud, Azure). Cost-effective, scalable, and widely used for services such as Google Drive, OneDrive, and AWS.'},
+  {name:'Private', color:'var(--deep)', short:'Dedicated to one org', detail:'More secure & customisable, but usually more expensive. Managed by the organisation or a third party. Used by banks, hospitals, or government departments needing strong data protection.'},
+  {name:'Community', color:'#5C6BC0', short:'Shared by similar orgs', detail:'Shared by several organisations with similar needs or security standards — best for groups like schools, hospitals, or government agencies requiring the same level of control and privacy.'},
+  {name:'Hybrid', color:'var(--amber)', short:'Mix of public + private', detail:'Combines public and private systems, keeping sensitive data private while running less-critical tasks publicly — balancing cost, performance and security.'},
+];
+function buildDeploy(){
+  const grid = document.getElementById('depGrid');
+  grid.innerHTML = deployData.map((d,i)=>`
+    <button class="dep-btn" onclick="showDep(${i})">
+      <div class="dep-card">
+        <div class="icon-badge" style="background:${d.color};">☁</div>
+        <h4>${d.name} Cloud</h4>
+        <p>${d.short}</p>
+      </div>
+    </button>`).join('');
+}
+function showDep(i){
+  const d = deployData[i];
+  const box = document.getElementById('depDetail');
+  box.innerHTML = `<b style="color:${d.color};">${d.name} Cloud —</b> ${d.detail}`;
+  box.classList.add('show');
+}
+buildDeploy();
+
+const caseOptions = ['Public','Private','Community','Hybrid'];
+document.getElementById('caseChoices').innerHTML = caseOptions.map(o=>`<button class="btn ghost" onclick="pickCase(this,'${o}')">${o} Cloud</button>`).join('');
+function pickCase(btn, choice){
+  [...btn.parentElement.children].forEach(b=>b.classList.remove('amber'));
+  [...btn.parentElement.children].forEach(b=>{ b.style.background=''; b.style.color=''; });
+  btn.style.background = 'var(--deep)'; btn.style.color = '#fff';
+}
+function revealModelAnswer(){
+  document.getElementById('caseModelAnswer').classList.add('show');
+  document.getElementById('caseModelAnswer').innerHTML = `<b>Model answer: Private Cloud.</b> (1) Banking data is highly sensitive, so BNB needs full control and strong, dedicated security. (2) A private cloud can be customised to meet strict financial-sector compliance and privacy requirements. Compare this with your own reasons — a hybrid cloud could also be defended if reasons address balancing cost with security for less-sensitive services.`;
+}
+
+const deployQuiz = [
+  {q:'A group of schools wants to share an online exam system with the same security needs. Best deployment model?', opts:['Public','Private','Community','Hybrid'], correct:2, exp:'Community cloud fits groups with shared needs and similar security standards.'},
+  {q:'True or False: A public cloud is dedicated to just one organisation.', opts:['True','False'], correct:1, exp:'False — that describes a private cloud. Public clouds are shared among many customers.'},
+];
+renderSimpleQuiz('quizDeployment', deployQuiz, true);
+
+/* ================= GITHUB STEPS ================= */
+const stepsA = ['Go to github.com & click "Sign up"', 'Enter email, create username & password', 'Verify & choose the Free plan'];
+const stepsB = ['Click "+" → "New repository", name it', 'Add a README file, then "Create repository"', 'Upload a file, commit, and share the link'];
+function buildGhSteps(){
+  document.getElementById('ghStepsA').innerHTML = stepsA.map((s,i)=>`<label class="checklist-item"><input type="checkbox" onchange="ghCheck(this)"><span>${s}</span></label>`).join('');
+  document.getElementById('ghStepsB').innerHTML = stepsB.map((s,i)=>`<label class="checklist-item"><input type="checkbox" onchange="ghCheck(this)"><span>${s}</span></label>`).join('');
+}
+function ghCheck(input){
+  input.parentElement.classList.toggle('checked', input.checked);
+  const total = document.querySelectorAll('#ghStepsA input, #ghStepsB input').length;
+  const done = document.querySelectorAll('#ghStepsA input:checked, #ghStepsB input:checked').length;
+  document.getElementById('ghScore').textContent = `${done} / ${total} done`;
+}
+buildGhSteps();
+
+const githubQuiz = [
+  {q:'Which GitHub feature records a snapshot of your files with a message describing what changed?', opts:['Repository','Commit','Branch','Issue'], correct:1, exp:'A commit is a saved snapshot with a message explaining the change.'},
+  {q:'Which feature lets you propose changes and get feedback before they go into the main code?', opts:['Pull Request','Branch','Discussion','README'], correct:0, exp:'A Pull Request proposes changes for review before merging.'},
+];
+renderSimpleQuiz('quizGithub', githubQuiz, true);
+
+/* ================= SUMMATIVE QUIZ ================= */
+const summativeData = [
+  {q:'What best defines cloud computing?', opts:['Storing files only on your own computer','Delivery of on-demand IT resources over the internet','A type of computer virus','A local area network'], correct:1},
+  {q:'Which of these is NOT a major cloud vendor?', opts:['Amazon Web Services','Microsoft Azure','Google Cloud Platform','Adobe Photoshop'], correct:3},
+  {q:'Hosting a website using rented virtual servers is best described by which model?', opts:['IaaS','PaaS','SaaS','Hybrid Cloud'], correct:0},
+  {q:'Using Google Docs to write and share a document is an example of…', opts:['IaaS','PaaS','SaaS','Community Cloud'], correct:2},
+  {q:'Building and testing a mobile app online, without managing servers, best fits…', opts:['IaaS','PaaS','SaaS','Private Cloud'], correct:1},
+  {q:'A public cloud is best described as…', opts:['Dedicated to one organisation only','Shared over the internet & managed by a third party','Only accessible without internet','Always free of charge'], correct:1},
+  {q:'Why might a bank or hospital prefer a private cloud?', opts:['It is always the cheapest option','It needs strong, dedicated data protection & control','It requires no maintenance at all','It has no limitations'], correct:1},
+  {q:'A community cloud is best suited to…', opts:['A single individual\'s personal photos','Organisations with similar needs, like several schools','Only gaming companies','Companies that never share data'], correct:1},
+  {q:'Which GitHub feature lets you propose changes and get feedback before merging into the main project?', opts:['Commit','Pull Request','Issue','Discussion'], correct:1},
+  {q:'True or False: GitHub is well suited to storing large video files.', opts:['True','False'], correct:1},
+];
+function buildSummative(){
+  const el = document.getElementById('summativeQuiz');
+  el.innerHTML = summativeData.map((it,i)=>`
+    <div class="quiz-card">
+      <p class="quiz-q">${i+1}. ${it.q}</p>
+      <div class="quiz-opts" id="sq-${i}">
+        ${it.opts.map((o,j)=>`<button class="quiz-opt" data-idx="${j}" onclick="selectSummative(${i},${j})">${o}</button>`).join('')}
+      </div>
+    </div>`).join('');
+}
+const summativeAnswers = new Array(summativeData.length).fill(null);
+function selectSummative(qi, oi){
+  summativeAnswers[qi] = oi;
+  const wrap = document.getElementById('sq-'+qi);
+  [...wrap.children].forEach((b,j)=> b.style.borderColor = (j===oi ? 'var(--teal)' : 'var(--line)'));
+  [...wrap.children].forEach((b,j)=> b.style.background = (j===oi ? '#eafbff' : 'var(--ice2)'));
+}
+function submitSummative(){
+  const unanswered = summativeAnswers.filter(a=>a===null).length;
+  if(unanswered > 0){
+    document.getElementById('quizIncomplete').textContent = `Please answer all questions (${unanswered} left).`;
+    return;
+  }
+  document.getElementById('quizIncomplete').textContent = '';
+  let score = 0;
+  summativeData.forEach((it,i)=>{
+    const wrap = document.getElementById('sq-'+i);
+    [...wrap.children].forEach((b,j)=>{
+      b.disabled = true;
+      b.style.background=''; b.style.borderColor='';
+      if(j === it.correct) b.classList.add('correct');
+      else if(j === summativeAnswers[i]) b.classList.add('incorrect');
+    });
+    if(summativeAnswers[i] === it.correct) score++;
+  });
+  document.getElementById('submitQuizBtn').disabled = true;
+  const pct = Math.round(score/summativeData.length*100);
+  let msg = pct>=80 ? 'Excellent work — you\'ve mastered this chapter!' : pct>=50 ? 'Good progress — review the highlighted answers above.' : 'Keep going — revisit the sections above, then try again with your teacher.';
+  document.getElementById('summativeResult').innerHTML = `
+    <div class="result-box">
+      <div class="big">${score} / ${summativeData.length}</div>
+      <p style="margin:6px 0 0;color:#cfe8f2;">${pct}% — ${msg}</p>
+    </div>`;
+  document.getElementById('summativeResult').scrollIntoView({behavior:'smooth', block:'center'});
+}
+buildSummative();
+
+/* ================= SELF-ASSESSMENT ================= */
+const selfStatements = [
+  'Describe key service &amp; deployment models in cloud computing',
+  'Relate cloud service and deployment models to practical use cases',
+  'Explain GitHub basics and create/explore a GitHub account',
+];
+const selfState = new Array(selfStatements.length).fill(null);
+function buildSelf(){
+  const el = document.getElementById('selfRows');
+  el.innerHTML = selfStatements.map((s,i)=>`
+    <div class="self-row">
+      <div>${s}</div>
+      <div class="pill-radio"><button onclick="setSelf(${i},0,this)">Need more work</button></div>
+      <div class="pill-radio"><button onclick="setSelf(${i},1,this)">Getting there</button></div>
+      <div class="pill-radio"><button onclick="setSelf(${i},2,this)">Confident</button></div>
+    </div>`).join('');
+}
+function setSelf(row, val, btn){
+  selfState[row] = val;
+  const rowEl = btn.closest('.self-row');
+  rowEl.querySelectorAll('.pill-radio button').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  if(selfState.every(v=>v!==null)){
+    const avg = selfState.reduce((a,b)=>a+b,0)/selfState.length;
+    const label = avg>=1.7 ? 'You\'re feeling confident — great work!' : avg>=0.9 ? 'You\'re getting there — a little more review will help.' : 'Revisit the sections you rated low before moving on.';
+    document.getElementById('confidenceMeter').textContent = label;
+  }
+}
+buildSelf();
+
+/* ================= INIT ================= */
+buildNav();
+goTo('welcome');
+</script>
+</body>
+</html>
